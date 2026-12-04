@@ -16,8 +16,8 @@ Proyecciones disponibles:
   "epsg6372"           Lambert oficial de INEGI sobre el elipsoide GRS80 (vía PROJ);
                        compatible con cualquier SIG
   "optima_envolvente"  óptima de Chebyshev sobre la envolvente convexa de México
-                       (error de escala local aproximado ≤ 0.20 % sobre la esfera)
-  "optima"             óptima sobre México continental (≤ 0.092 % dentro del
+                       (error de escala local aproximado hasta 0.20 % sobre la esfera)
+  "optima"             óptima sobre México continental (hasta 0.092 % dentro del
                        territorio, pero peor para pares que cruzan el mar)
   "lambert"            Lambert de INEGI (EPSG:6372) sobre la esfera
   "mercator"           Mercator esférica

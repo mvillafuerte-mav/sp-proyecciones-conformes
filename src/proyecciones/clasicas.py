@@ -2,7 +2,7 @@
 
 Las funciones reciben lat, lon en grados (números o arreglos) y devuelven
 (x, y) en metros. Por dentro todo se hace con la coordenada compleja
-w = λ + i q(φ), igual que en la wiki.
+w = lambda + i q(phi), igual que en la wiki.
 """
 import numpy as np
 
@@ -17,15 +17,15 @@ def _w(lat, lon, lon0):
 
 
 def mercator(lat, lon, lon0=0.0, R=R_M):
-    """f(w) = R w  ->  x = R λ, y = R q(φ)."""
+    """f(w) = R w  ->  x = R lambda, y = R q(phi)."""
     z = R * _w(lat, lon, lon0)
     return z.real, z.imag
 
 
 def lambert_constantes(phi1=PHI1, phi2=PHI2):
-    """(n, F) para que σ(φ1) = σ(φ2) = 1. Paralelos en radianes.
+    """(n, F) para que sigma(phi1) = sigma(phi2) = 1. Paralelos en radianes.
 
-    Si φ1 = φ2 (cono tangente) se usa el límite n = sen φ1.
+    Si phi1 = phi2 (cono tangente) se usa el límite n = sen phi1.
     """
     q1, q2 = latitud_isometrica(phi1), latitud_isometrica(phi2)
     if np.isclose(phi1, phi2):

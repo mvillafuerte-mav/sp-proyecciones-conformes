@@ -1,6 +1,6 @@
-"""Factor de escala σ y distorsión δ(Ω) = max ln σ − min ln σ (Paso 3).
+"""Factor de escala sigma y distorsión delta(Omega) = max ln sigma - min ln sigma (Paso 3).
 
-lat en grados. Para Mercator y Lambert σ depende solo de la latitud.
+lat en grados. Para Mercator y Lambert sigma depende solo de la latitud.
 """
 import numpy as np
 
@@ -9,12 +9,12 @@ from .clasicas import lambert_constantes
 
 
 def sigma_mercator(lat):
-    """σ = sec φ."""
+    """sigma = sec phi."""
     return 1.0 / np.cos(np.radians(lat))
 
 
 def sigma_lambert(lat, n=None, F=None):
-    """σ = n F exp(−n q(φ)) / cos φ. Sin n, F usa los paralelos de INEGI."""
+    """sigma = n F exp(-n q(phi)) / cos phi. Sin n, F usa los paralelos de INEGI."""
     if n is None or F is None:
         n, F = lambert_constantes()
     phi = np.radians(lat)
@@ -22,15 +22,15 @@ def sigma_lambert(lat, n=None, F=None):
 
 
 def distorsion(sigma):
-    """δ = max ln σ − min ln σ sobre los valores dados."""
+    """delta = max ln sigma - min ln sigma sobre los valores dados."""
     ls = np.log(np.asarray(sigma))
     return float(ls.max() - ls.min())
 
 
 def error_max_escala(delta):
-    """Error máximo de escala en %, con la escala centrada: 100 (e^{δ/2} − 1).
+    """Error máximo de escala en %, con la escala centrada: 100 (e^{delta/2} - 1).
 
-    Supone que el mapa se reescala para que σ quede entre e^{-δ/2} y e^{δ/2}.
+    Supone que el mapa se reescala para que sigma quede entre e^{-delta/2} y e^{delta/2}.
     """
     return 100.0 * (np.exp(delta / 2) - 1.0)
 
@@ -52,7 +52,7 @@ def malla_interior(lat_contorno, lon_contorno, paso=0.05):
 
 
 def resumen():
-    """δ y errores de escala de Mercator y Lambert sobre México continental."""
+    """delta y errores de escala de Mercator y Lambert sobre México continental."""
     import pandas as pd
     from .datos import cargar_contorno
 

@@ -1,19 +1,19 @@
 """Proyección óptima de Chebyshev (Paso 4).
 
 Pasos:
-  1. Llevar el contorno de México al plano w = λ + i q(φ).
-  2. Resolver Δh = 0 en Ω con h = ln cos φ en ∂Ω  (con R = 1; la constante c
+  1. Llevar el contorno de México al plano w = lambda + i q(phi).
+  2. Resolver lap(h) = 0 en Omega con h = ln cos phi en el borde  (con R = 1; la constante c
      se agrega al final para centrar la escala).
   3. Conjugada armónica h~, integrando las ecuaciones de Cauchy-Riemann.
   4. f' = R exp(h + c + i h~) e integrar para obtener f.
 
 Método: diferencias finitas de 5 puntos en una malla cuadrada del plano w.
 Cerca de la frontera se usa la fórmula de Shortley-Weller (las distancias
-reales al contorno en lugar de h), que mantiene el error en O(h²).
+reales al contorno en lugar de h), que mantiene el error en O(h^2).
 
 Antes se probó ajustar h como parte real de un polinomio complejo
 (ver `ajuste_polinomial`), pero no converge: Baja California y el Golfo
-forman un canal angosto fuera de Ω y el residuo se estanca en ~1e-3.
+forman un canal angosto fuera de Omega y el residuo se estanca en ~1e-3.
 
     python -m proyecciones.dirichlet
 """
@@ -30,14 +30,14 @@ from .constantes import R_M, latitud_isometrica
 LAT_CENTRO = 23.5      # punto de referencia: ahí f = 0 y el norte apunta hacia arriba
 LON_CENTRO = -102.0
 
-# vecinos: este, oeste, norte, sur  (di en λ, dj en q)
+# vecinos: este, oeste, norte, sur  (di en lambda, dj en q)
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
 
 # ------------------------------------------------------------ coordenadas
 
 def w_de(lat, lon, lon0=LON_CENTRO):
-    """w = λ + i q(φ), con λ medida desde lon0. Grados de entrada, radianes de salida."""
+    """w = lambda + i q(phi), con lambda medida desde lon0. Grados de entrada, radianes de salida."""
     return np.radians(np.asarray(lon) - lon0) + 1j * latitud_isometrica(np.radians(lat))
 
 
@@ -48,14 +48,14 @@ def latlon_de(w, lon0=LON_CENTRO):
 
 
 def ln_cos_lat(w):
-    """ln cos φ escrito con q = Im w:  cos φ = sech q."""
+    """ln cos phi escrito con q = Im w:  cos phi = sech q."""
     return -np.log(np.cosh(np.imag(w)))
 
 
 # ------------------------------------------------------------ malla
 
 class Malla:
-    """Malla cuadrada de paso h en el plano w, con los nodos dentro de Ω y,
+    """Malla cuadrada de paso h en el plano w, con los nodos dentro de Omega y,
     para cada nodo y cada dirección, la distancia al vecino o a la frontera."""
 
     def __init__(self, w_contorno, h):
@@ -106,12 +106,12 @@ class Malla:
             self.w_borde[afuera, k] = p + dmin * (di + 1j * dj)
 
     def resolver(self, datos_frontera):
-        """Δh = 0 en los nodos, h = datos_frontera(w) en ∂Ω (Shortley-Weller)."""
+        """lap(h) = 0 en los nodos, h = datos_frontera(w) en el borde (Shortley-Weller)."""
         n = len(self.w)
         filas, cols, vals = [], [], []
         rhs = np.zeros(n)
         diag = np.zeros(n)
-        for eje in (0, 1):                         # 0: dirección λ, 1: dirección q
+        for eje in (0, 1):                         # 0: dirección lambda, 1: dirección q
             kp, km = 2 * eje, 2 * eje + 1          # +, -
             dp, dm = self.dist[:, kp], self.dist[:, km]
             for k, d in ((kp, dp), (km, dm)):
@@ -141,7 +141,7 @@ class Malla:
         return v
 
     def gradiente(self):
-        """(h_λ, h_q) en cada nodo, diferencia centrada no uniforme, O(h²)."""
+        """(h_lambda, h_q) en cada nodo, diferencia centrada no uniforme, O(h^2)."""
         g = []
         for eje in (0, 1):
             kp, km = 2 * eje, 2 * eje + 1
@@ -156,7 +156,7 @@ class Malla:
 class ProyeccionOptima:
     """Proyección conforme de Chebyshev sobre la región del contorno dado.
 
-    Atributos útiles: delta (distorsión δ en la malla), c (constante que centra
+    Atributos útiles: delta (distorsión delta en la malla), c (constante que centra
     la escala), y los valores en los nodos: w, h, hconj, fp (= f') y f.
     """
 
@@ -170,13 +170,13 @@ class ProyeccionOptima:
         self.w = m.w
         self.h = m.resolver(ln_cos_lat)
         hl, hq = m.gradiente()
-        self.gprima = hl - 1j * hq                 # g' = h_λ + i h~_λ = h_λ − i h_q
+        self.gprima = hl - 1j * hq                 # g' = h_lambda + i h~_lambda = h_lambda - i h_q
 
-        # ln σ = h − ln cos φ (sin la constante c); en ∂Ω vale 0
+        # ln sigma = h - ln cos phi (sin la constante c); en el borde vale 0
         ls = self.h - ln_cos_lat(self.w)
         mx, mn = max(ls.max(), 0.0), min(ls.min(), 0.0)
         self.delta = mx - mn
-        self.c = -(mx + mn) / 2                    # centra: ln σ en [−δ/2, δ/2]
+        self.c = -(mx + mn) / 2                    # centra: ln sigma en [-delta/2, delta/2]
 
         self._integrar(hl, hq)
         self._nodos = np.where(self.conectados)[0]
@@ -188,7 +188,7 @@ class ProyeccionOptima:
         """h~ y f sobre los nodos.
 
         Cada arista de la malla da un incremento (Cauchy-Riemann para h~,
-        ∫ f' dw para f). Como los incrementos traen error numérico, no se
+        la integral de f' dw para f). Como los incrementos traen error numérico, no se
         suman por un solo camino: se busca la función nodal que mejor los
         reproduce en todas las aristas a la vez (mínimos cuadrados), y así
         el error queda repartido de forma suave.
@@ -230,7 +230,7 @@ class ProyeccionOptima:
                 x[orden] = resolver(b)
             return x
 
-        # dh~ = −h_q dλ + h_λ dq   (trapecio)
+        # dh~ = -h_q dlambda + h_lambda dq   (trapecio)
         inc_h = (-(hq[p_] + hq[c_]) * dw.real + (hl[p_] + hl[c_]) * dw.imag) / 2
         self.hconj = integrar(inc_h, 0.0)
         self.fp = self.R * np.exp(self.h + self.c + 1j * self.hconj)
@@ -264,11 +264,12 @@ class ProyeccionOptima:
         return p
 
     def contiene(self, lat, lon):
-        """Pertenencia al polígono de ajuste, incluyendo su frontera."""
+        """True si el punto cae en el polígono donde se ajustó el modelo (o en su borde)."""
         from shapely import intersects_xy
         from shapely.geometry import Polygon
         if self.contorno is None:
-            raise ValueError("El modelo antiguo no contiene su dominio; regenérelo.")
+            raise ValueError("Este modelo no guardó su contorno; vuelve a generarlo "
+                             "con python -m proyecciones.dirichlet.")
         w = np.atleast_1d(w_de(lat, lon))
         pol = Polygon(np.column_stack([self.contorno.real, self.contorno.imag]))
         return intersects_xy(pol, w.real, w.imag)
@@ -286,7 +287,7 @@ class ProyeccionOptima:
         return self._nodos[k]
 
     def ln_sigma(self, lat, lon):
-        """ln σ en puntos arbitrarios (interpolado del nodo más cercano)."""
+        """ln sigma en puntos arbitrarios (interpolado del nodo más cercano)."""
         w = w_de(lat, lon)
         i = self._nodo_cercano(w)
         hw = self.h[i] + (self.gprima[i] * (w - self.w[i])).real
@@ -296,16 +297,16 @@ class ProyeccionOptima:
         """(lat, lon) en grados -> (x, y) en metros. Origen en (23.5° N, 102° O),
         norte hacia arriba en ese punto.
 
-        Para puntos fuera de Ω (islas, o costa recortada por la
+        Para puntos fuera de Omega (islas, o costa recortada por la
         simplificación) el valor se extrapola desde el nodo más cercano.
-        La reconstrucción es aproximada y puede tener saltos milimétricos entre
-        celdas. La cota del problema continuo no certifica esas interfaces.
+        Como todo se interpola desde la malla, entre celdas vecinas puede haber
+        diferencias de unos milímetros.
         """
         w = np.atleast_1d(w_de(lat, lon))
         i = self._nodo_cercano(w)
         dw = w - self.w[i]
         gp = self.gprima[i]
-        # Aproximación local con g' constante; no es el Taylor cúbico exacto.
+        # aproximación local tomando g' constante cerca del nodo
         z = self.f[i] + self.fp[i] * (dw + gp * dw**2 / 2 + gp**2 * dw**3 / 6)
         return z.real, z.imag
 
@@ -313,8 +314,8 @@ class ProyeccionOptima:
 # ------------------------------------------------------------ verificación
 
 def validar(lat_c, lon_c, pasos=(0.004, 0.002, 0.001, 0.0005)):
-    """Error del solver con una función armónica conocida, h = ln|w − w*|,
-    con w* fuera de Ω (en el Pacífico frente a Baja California)."""
+    """Error del solver con una función armónica conocida, h = ln|w - w*|,
+    con w* fuera de Omega (en el Pacífico frente a Baja California)."""
     import pandas as pd
 
     wc = w_de(lat_c, lon_c)
@@ -332,10 +333,10 @@ def validar(lat_c, lon_c, pasos=(0.004, 0.002, 0.001, 0.0005)):
 
 
 def verificar_escala(proy, lat, lon, paso_m=50.0):
-    """Mide σ de verdad: proyecta dos puntos a ~paso_m al norte y al este y
+    """Mide sigma de verdad: proyecta dos puntos a ~paso_m al norte y al este y
     divide la distancia en el mapa entre la distancia sobre la esfera.
-    Devuelve (error relativo máximo contra exp(ln σ), diferencia máxima
-    entre σ norte y σ este, desviación máxima del ángulo recto en grados)."""
+    Devuelve (error relativo máximo contra exp(ln sigma), diferencia máxima
+    entre sigma norte y sigma este, desviación máxima del ángulo recto en grados)."""
     from .datos import haversine
 
     dlat = np.degrees(paso_m / proy.R)
@@ -390,7 +391,7 @@ _MODELOS = {}
 
 
 def obtener_modelo(nombre="optima"):
-    """Una única carga de los modelos persistentes para conversión y análisis."""
+    """Carga un modelo guardado en resultados/modelos (solo la primera vez)."""
     from pathlib import Path
     archivos = {"optima": "optima_mexico.npz", "optima_envolvente": "optima_envolvente.npz"}
     if nombre not in archivos:
@@ -407,8 +408,8 @@ def proyectar_optima(lat, lon):
 
 
 def proyectar_optima_envolvente(lat, lon):
-    """Óptima sobre la envolvente convexa de México. La cota es de escala
-    local sobre la esfera; las distancias entre pares se verifican aparte."""
+    """Igual, pero con la óptima sobre la envolvente convexa de México
+    (incluye los golfos)."""
     return obtener_modelo("optima_envolvente").proyectar(lat, lon)
 
 
@@ -421,12 +422,12 @@ if __name__ == "__main__":
     tablas = RAIZ / "resultados" / "tablas"
     lat_c, lon_c = cargar_contorno()
 
-    print("1) validación con h = ln|w − w*| conocida")
+    print("1) validación con h = ln|w - w*| conocida")
     val = validar(lat_c, lon_c)
     print(val.to_string(index=False))
     val.to_csv(tablas / "dirichlet_validacion.csv", index=False)
 
-    print("\n2) México: δ según el paso de la malla")
+    print("\n2) México: delta según el paso de la malla")
     filas = []
     for h in (0.002, 0.001, 0.0005):
         p = ProyeccionOptima(lat_c, lon_c, h=h)

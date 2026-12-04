@@ -134,7 +134,7 @@ def procesar_contorno(tolerancia_grados=0.01):
     """Contorno de México continental, simplificado.
 
     tolerancia_grados: tolerancia de Douglas-Peucker en grados
-    (0.01° ≈ 1 km). Se quitan los huecos interiores.
+    (0.01° ~ 1 km). Se quitan los huecos interiores.
     """
     from shapely.geometry import Polygon
 

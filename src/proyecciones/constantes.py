@@ -24,10 +24,10 @@ LAT_MAX_DEG = 32.719
 
 
 def latitud_isometrica(phi):
-    """q(φ) = ln tan(π/4 + φ/2), con φ en radianes."""
+    """q(phi) = ln tan(pi/4 + phi/2), con phi en radianes."""
     return np.log(np.tan(np.pi / 4 + phi / 2))
 
 
 def coordenada_w(lat, lon):
-    """w = λ + i q(φ). Recibe lat, lon en radianes."""
+    """w = lambda + i q(phi). Recibe lat, lon en radianes."""
     return lon + 1j * latitud_isometrica(lat)

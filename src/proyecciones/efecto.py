@@ -7,7 +7,7 @@ convexa contra la referencia sobre la esfera (haversine), con las cabeceras:
   1. error relativo en distancias, por región;
   2. k-means: asignaciones que cambian respecto a k-means sobre la esfera;
   3. k vecinos más cercanos: puntos cuyo conjunto de vecinos cambia;
-  4. áreas: factor σ² en cada región.
+  4. áreas: factor sigma^2 en cada región.
 Las tablas quedan en resultados/tablas/efecto_*.csv y los errores de cada par
 en data/processed/errores_pares.csv (para la Figura 3).
 """
@@ -192,7 +192,7 @@ def cambios_vecinos(df, xy, k=10):
 # ------------------------------------------------------------ áreas
 
 def factores_area(df):
-    """σ² (cuánto se agranda un área) en las cabeceras, por región."""
+    """sigma^2 (cuánto se agranda un área) en las cabeceras, por región."""
     from .dirichlet import obtener_modelo
     lat, lon = df["lat"].to_numpy(), df["lon"].to_numpy()
     s2 = {"Mercator": sigma_mercator(lat) ** 2,
@@ -270,7 +270,7 @@ if __name__ == "__main__":
 
     ar = factores_area(df)
     ar.to_csv(tablas / "efecto_areas.csv", index=False)
-    print("\n4) factor de área σ²")
+    print("\n4) factor de área sigma^2")
     print(ar.round(5).to_string(index=False))
 
     el = contra_elipsoide(df, xy, pares)
